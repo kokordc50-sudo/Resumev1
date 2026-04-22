@@ -1,0 +1,1051 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Don Sabor JR - Pollo, Sabor y Tradición</title>
+
+<!-- Tailwind CSS CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Lucide icons -->
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+<style>
+  :root {
+    --kfc-red: #E4002B;
+    --kfc-red-dark: #B8001F;
+    --kfc-yellow: #FFC72C;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Inter', sans-serif;
+    margin: 0;
+    color: #111;
+    background: #fff;
+  }
+  h1, h2, h3, h4, .heading-font {
+    font-family: 'Oswald', sans-serif;
+    letter-spacing: 0.01em;
+  }
+  .btn-kfc {
+    background: var(--kfc-red);
+    color: white;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    transition: background 0.2s ease, transform 0.15s ease;
+  }
+  .btn-kfc:hover { background: var(--kfc-red-dark); transform: translateY(-2px); }
+  .card-lift { transition: transform 0.35s ease, box-shadow 0.35s ease; }
+  .card-lift:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px -10px rgba(0,0,0,0.25);
+  }
+  .img-zoom { overflow: hidden; }
+  .img-zoom img { transition: transform 0.6s ease; }
+  .img-zoom:hover img { transform: scale(1.08); }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-fadeInUp { animation: fadeInUp 0.7s ease-out forwards; }
+
+  @keyframes slideInRight {
+    from { opacity: 0; transform: translateX(40px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  .animate-slideInRight { animation: slideInRight 0.8s ease-out forwards; }
+
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .animate-scaleIn { animation: scaleIn 0.4s ease-out forwards; }
+
+  @keyframes pulse-red {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(228, 0, 43, 0.5); }
+    50% { box-shadow: 0 0 0 12px rgba(228, 0, 43, 0); }
+  }
+  .pulse-red { animation: pulse-red 2s infinite; }
+
+  .hero-bg {
+    background: linear-gradient(115deg, #111 0%, #2a0a0a 55%, #5a0012 100%);
+  }
+  ::selection { background: var(--kfc-red); color: white; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  html { scroll-behavior: smooth; }
+
+  .page { display: none; }
+  .page.active { display: block; animation: fadeInUp 0.5s ease-out; }
+
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* ============ LOADING OVERLAY ============ */
+  #loader {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at center, #1a0000 0%, #000 100%);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  #loader.show {
+    opacity: 1;
+    pointer-events: all;
+  }
+  .loader-logo {
+    width: 180px;
+    height: 180px;
+    object-fit: contain;
+    animation: logoBouncePulse 1.2s ease-in-out infinite;
+    filter: drop-shadow(0 0 30px rgba(228, 0, 43, 0.8));
+  }
+  @keyframes logoBouncePulse {
+    0%   { transform: scale(0.85) translateY(0); opacity: 0.8; }
+    25%  { transform: scale(1.1) translateY(-10px); opacity: 1; }
+    50%  { transform: scale(0.95) translateY(5px); opacity: 0.95; }
+    75%  { transform: scale(1.05) translateY(-5px); opacity: 1; }
+    100% { transform: scale(0.85) translateY(0); opacity: 0.8; }
+  }
+  .loader-text {
+    margin-top: 30px;
+    color: #FFC72C;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.4em;
+    font-size: 16px;
+    animation: blinkText 1s ease-in-out infinite;
+  }
+  @keyframes blinkText {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+  .loader-dots {
+    display: flex;
+    gap: 8px;
+    margin-top: 15px;
+  }
+  .loader-dots span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #E4002B;
+    animation: dotBounce 1.2s ease-in-out infinite;
+  }
+  .loader-dots span:nth-child(2) { animation-delay: 0.15s; }
+  .loader-dots span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes dotBounce {
+    0%, 80%, 100% { transform: scale(0.6); opacity: 0.5; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+
+  /* ============ FLOAT / BOUNCE / SHAKE / GLOW ============ */
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+  .float { animation: float 3s ease-in-out infinite; }
+
+  @keyframes bounceIn {
+    0% { transform: scale(0.3); opacity: 0; }
+    50% { transform: scale(1.05); opacity: 1; }
+    70% { transform: scale(0.95); }
+    100% { transform: scale(1); }
+  }
+  .animate-bounceIn { animation: bounceIn 0.6s ease-out forwards; }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px) rotate(-2deg); }
+    75% { transform: translateX(5px) rotate(2deg); }
+  }
+  .hover-shake:hover { animation: shake 0.4s ease-in-out; }
+
+  @keyframes glowPulse {
+    0%, 100% { box-shadow: 0 0 20px rgba(255,199,44,0.3); }
+    50% { box-shadow: 0 0 40px rgba(255,199,44,0.8); }
+  }
+  .glow { animation: glowPulse 2s ease-in-out infinite; }
+
+  /* Scroll reveal */
+  .reveal { opacity: 0; transform: translateY(40px); transition: all 0.8s ease-out; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* Logo wiggle on hover */
+  @keyframes logoWiggle {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-5deg); }
+    75% { transform: rotate(5deg); }
+  }
+  .logo-hover:hover { animation: logoWiggle 0.5s ease-in-out; }
+
+  /* Subtle background patterns */
+  .pattern-dots {
+    background-image: radial-gradient(rgba(228,0,43,0.08) 1.5px, transparent 1.5px);
+    background-size: 22px 22px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ GLOBAL LOADER ============ -->
+<div id="loader">
+  <img src="https://customer-assets.emergentagent.com/job_0171b4d5-8847-4b35-b608-dd09b96595fa/artifacts/8wwcuvy9_ChatGPT%20Image%2019%20abr%202026%2C%2012_48_44%20p.m..png" class="loader-logo" alt="Don Sabor JR"/>
+  <div class="loader-text">CARGANDO</div>
+  <div class="loader-dots"><span></span><span></span><span></span></div>
+</div>
+
+<!-- ============ TOP BAR ============ -->
+<div class="bg-black text-white text-xs">
+  <div class="max-w-7xl mx-auto px-4 py-2 flex justify-between items-center gap-3">
+    <div class="flex items-center gap-4 flex-wrap">
+      <span class="flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3"></i> Av. Principal 123, Tegucigalpa</span>
+      <span class="hidden md:flex items-center gap-1"><i data-lucide="phone" class="w-3 h-3"></i> +504 9999-8888</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="hidden md:block opacity-80">Lun - Dom: 7:00 am - 11:00 pm</span>
+      <!-- ECMC Logo small in top-bar -->
+      <div class="flex items-center gap-2 bg-white/10 hover:bg-white/20 transition rounded-full pl-2 pr-3 py-1 border border-white/10" title="Educación Cristiana Monte Carmelo">
+        <img src="https://customer-assets.emergentagent.com/job_0171b4d5-8847-4b35-b608-dd09b96595fa/artifacts/lrvvmnfl_ChatGPT_Image_16_mar_2026__07_21_32_p.m.-removebg-preview.png"
+             alt="ECMC" class="w-6 h-6 object-contain bg-white rounded-full p-0.5"/>
+        <span class="hidden sm:inline text-[10px] font-bold tracking-wider">ECMC</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ NAVBAR ============ -->
+<header class="sticky top-0 z-40 bg-[#E4002B] shadow-lg">
+  <div class="max-w-7xl mx-auto px-4 h-[78px] flex items-center justify-between">
+    <a href="#" onclick="showPage('home'); return false;" class="flex items-center gap-3">
+      <!-- Don Sabor JR real logo -->
+      <img src="https://customer-assets.emergentagent.com/job_0171b4d5-8847-4b35-b608-dd09b96595fa/artifacts/8wwcuvy9_ChatGPT%20Image%2019%20abr%202026%2C%2012_48_44%20p.m..png"
+           alt="Don Sabor JR"
+           class="logo-hover w-14 h-14 object-contain bg-black rounded-full p-1 border-2 border-white shadow-md"/>
+      <div class="flex flex-col leading-none">
+        <span class="heading-font font-bold text-white text-xl">DON SABOR <span class="text-[#FFC72C]">JR</span></span>
+        <span class="text-[10px] font-semibold tracking-widest text-white/80">POLLO · SABOR · TRADICIÓN</span>
+      </div>
+    </a>
+    <nav class="hidden lg:flex items-center gap-1">
+      <a href="#" onclick="showPage('home'); return false;" class="nav-link px-4 py-2 text-white font-semibold text-sm tracking-wide hover:bg-black/20 rounded transition">INICIO</a>
+      <a href="#" onclick="showCategory('desayunos'); return false;" class="nav-link px-4 py-2 text-white font-semibold text-sm tracking-wide hover:bg-black/20 rounded transition">DESAYUNOS</a>
+      <a href="#" onclick="showCategory('almuerzos'); return false;" class="nav-link px-4 py-2 text-white font-semibold text-sm tracking-wide hover:bg-black/20 rounded transition">ALMUERZOS</a>
+      <a href="#" onclick="showCategory('cenas'); return false;" class="nav-link px-4 py-2 text-white font-semibold text-sm tracking-wide hover:bg-black/20 rounded transition">CENAS</a>
+      <a href="#" onclick="showCategory('postres'); return false;" class="nav-link px-4 py-2 text-white font-semibold text-sm tracking-wide hover:bg-black/20 rounded transition">POSTRES</a>
+      <a href="#" onclick="showCategory('bebidas'); return false;" class="nav-link px-4 py-2 text-white font-semibold text-sm tracking-wide hover:bg-black/20 rounded transition">BEBIDAS</a>
+      <a href="#" onclick="showCategory('promociones'); return false;" class="nav-link px-4 py-2 text-white font-semibold text-sm tracking-wide hover:bg-black/20 rounded transition">PROMOCIONES</a>
+    </nav>
+    <button onclick="toggleCart(true)" class="relative bg-white text-[#E4002B] hover:bg-yellow-300 hover:text-black font-bold px-4 py-2 rounded-full flex items-center gap-2 transition hover-shake">
+      <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+      <span class="hidden sm:inline text-sm">Carrito</span>
+      <span id="cart-count" class="absolute -top-1 -right-1 bg-[#FFC72C] text-black text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center hidden animate-bounceIn">0</span>
+    </button>
+  </div>
+</header>
+
+<!-- ============ HOME PAGE ============ -->
+<div id="page-home" class="page active">
+  <!-- HERO -->
+  <section class="relative hero-bg overflow-hidden" style="min-height:520px;">
+    <div class="absolute inset-0 pattern-dots opacity-40"></div>
+    <div class="relative max-w-7xl mx-auto px-4 py-14 md:py-20 grid md:grid-cols-2 gap-10 items-center">
+      <div class="animate-fadeInUp text-white">
+        <span class="inline-block bg-[#FFC72C] text-black px-3 py-1 text-xs font-bold tracking-widest rounded animate-bounceIn">NUEVO</span>
+        <h1 class="heading-font text-4xl md:text-6xl font-bold mt-4 leading-tight">Combo Hamburguesa + Papas</h1>
+        <p class="text-lg md:text-xl text-white/80 mt-3">Hamburguesa doble carne con queso, papas medianas y gaseosa 500ml.</p>
+        <div class="flex items-center gap-4 mt-6">
+          <span class="text-3xl md:text-4xl heading-font font-bold text-[#FFC72C]">L. 156.00</span>
+        </div>
+        <a href="#" onclick="showCategory('promociones'); return false;" class="inline-flex items-center gap-2 btn-kfc px-7 py-3.5 rounded-full text-sm mt-7 uppercase pulse-red">
+          Pedir ahora <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </a>
+      </div>
+      <div class="relative animate-slideInRight">
+        <div class="relative aspect-square max-w-[520px] mx-auto float">
+          <div class="absolute inset-0 bg-[#E4002B] rounded-full blur-3xl opacity-30"></div>
+          <img src="https://www.shutterstock.com/image-photo/classic-cheeseburger-fries-drink-combo-600nw-2609463155.jpg" alt="Balde" class="relative w-full h-full object-cover rounded-2xl shadow-2xl"/>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BENEFITS -->
+  <section class="bg-[#FFC72C]">
+    <div class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-2 md:grid-cols-4 gap-4 text-black">
+      <div class="flex items-center gap-3 reveal">
+        <div class="w-11 h-11 rounded-full bg-black text-[#FFC72C] flex items-center justify-center"><i data-lucide="truck" class="w-5 h-5"></i></div>
+        <div><div class="font-bold text-sm">Delivery gratis</div><div class="text-xs opacity-70">En pedidos mayores a L. 30</div></div>
+      </div>
+      <div class="flex items-center gap-3 reveal">
+        <div class="w-11 h-11 rounded-full bg-black text-[#FFC72C] flex items-center justify-center"><i data-lucide="clock" class="w-5 h-5"></i></div>
+        <div><div class="font-bold text-sm">Entrega rápida</div><div class="text-xs opacity-70">30 minutos o menos</div></div>
+      </div>
+      <div class="flex items-center gap-3 reveal">
+        <div class="w-11 h-11 rounded-full bg-black text-[#FFC72C] flex items-center justify-center"><i data-lucide="shield-check" class="w-5 h-5"></i></div>
+        <div><div class="font-bold text-sm">Calidad garantizada</div><div class="text-xs opacity-70">Ingredientes frescos</div></div>
+      </div>
+      <div class="flex items-center gap-3 reveal">
+        <div class="w-11 h-11 rounded-full bg-black text-[#FFC72C] flex items-center justify-center"><i data-lucide="star" class="w-5 h-5"></i></div>
+        <div><div class="font-bold text-sm">4.9/5 estrellas</div><div class="text-xs opacity-70">Más de 2000 reseñas</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="max-w-7xl mx-auto px-4 py-14">
+    <div class="text-center mb-10 reveal">
+      <span class="text-[#E4002B] text-sm font-bold tracking-widest">NUESTRO MENÚ</span>
+      <h2 class="heading-font text-4xl md:text-5xl font-bold mt-2">EXPLORA CATEGORÍAS</h2>
+      <p class="text-gray-500 mt-2">Desde desayunos rápidos hasta cenas deliciosas</p>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4" id="categories-grid"></div>
+  </section>
+
+  <!-- PROMO BANNER -->
+  <section class="bg-black text-white py-14 relative overflow-hidden">
+    <div class="absolute inset-0 pattern-dots opacity-30"></div>
+    <div class="relative max-w-7xl mx-auto px-4 grid md:grid-cols-2 gap-8 items-center">
+      <div class="reveal">
+        <span class="inline-block bg-[#FFC72C] text-black text-xs font-bold tracking-widest px-3 py-1 rounded">PROMO DE LA SEMANA</span>
+        <h2 class="heading-font text-4xl md:text-5xl font-bold mt-4 leading-tight">PIZZA DOU<br/><span class="text-[#E4002B]">A MITAD DE PRECIO</span></h2>
+        <p class="text-white/70 mt-4 text-lg">2 Pizzas Grandes, 8 Crazy Bread, 1 Refresco 2L. Perfecto para dos. Solo este fin de semana.</p>
+        <a href="#" onclick="showCategory('promociones'); return false;" class="inline-block mt-6 btn-kfc px-7 py-3 rounded-full text-sm uppercase">Ver Promociones</a>
+      </div>
+      <div class="relative reveal">
+        <img src="https://inturfiles.s3.us-east-2.amazonaws.com/folder/products/500X500/PaqueteFiesta-12_1611544868543-4a_1611586322412-compressed_c104d62f.jpg" alt="combo" class="w-full rounded-2xl shadow-2xl"/>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED -->
+  <section class="max-w-7xl mx-auto px-4 py-14">
+    <div class="flex items-end justify-between mb-8 reveal">
+      <div>
+        <span class="text-[#E4002B] text-sm font-bold tracking-widest">LOS FAVORITOS</span>
+        <h2 class="heading-font text-4xl font-bold mt-1">MÁS PEDIDOS</h2>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" id="featured-grid"></div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="bg-gray-50 py-14">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="text-center mb-10 reveal">
+        <span class="text-[#E4002B] text-sm font-bold tracking-widest">CLIENTES FELICES</span>
+        <h2 class="heading-font text-4xl font-bold mt-1">LO QUE DICEN DE NOSOTROS</h2>
+      </div>
+      <div class="grid md:grid-cols-3 gap-6" id="testimonials-grid"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ CATEGORY PAGE ============ -->
+<div id="page-category" class="page">
+  <div id="category-header" class="py-14 bg-black text-white">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="text-sm mb-3 flex items-center gap-2 opacity-80">
+        <a href="#" onclick="showPage('home'); return false;" class="hover:underline">Inicio</a>
+        <i data-lucide="chevron-right" class="w-3 h-3"></i>
+        <span id="cat-breadcrumb"></span>
+      </div>
+      <h1 id="cat-title" class="heading-font text-5xl md:text-6xl font-bold"></h1>
+      <p id="cat-desc" class="mt-3 opacity-80 text-lg max-w-2xl"></p>
+    </div>
+  </div>
+  <div class="bg-white border-b sticky top-[78px] z-30">
+    <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto no-scrollbar gap-2 py-3" id="cat-tabs"></div>
+  </div>
+  <div class="max-w-7xl mx-auto px-4 py-10">
+    <div class="mb-6"><span id="cat-count" class="text-sm text-gray-500"></span></div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" id="cat-products"></div>
+  </div>
+</div>
+
+<!-- ============ PRODUCT DETAIL PAGE ============ -->
+<div id="page-product" class="page">
+  <div class="max-w-7xl mx-auto px-4 py-6">
+    <div class="text-sm mb-4 flex items-center gap-2 text-gray-500" id="product-breadcrumb"></div>
+    <div class="grid lg:grid-cols-2 gap-10 items-start" id="product-content"></div>
+  </div>
+</div>
+
+<!-- ============ CART DRAWER ============ -->
+<div id="cart-overlay" class="fixed inset-0 bg-black/60 z-50 opacity-0 pointer-events-none transition-opacity" onclick="toggleCart(false)"></div>
+<aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full sm:w-[420px] bg-white z-50 shadow-2xl translate-x-full transition-transform flex flex-col">
+  <div class="bg-[#E4002B] text-white px-5 py-4 flex items-center justify-between">
+    <h3 class="heading-font text-xl font-bold flex items-center gap-2"><i data-lucide="shopping-bag" class="w-5 h-5"></i> Mi Pedido</h3>
+    <button onclick="toggleCart(false)" class="hover:bg-white/20 p-1 rounded"><i data-lucide="x" class="w-5 h-5"></i></button>
+  </div>
+  <div id="cart-body" class="flex-1 overflow-y-auto"></div>
+</aside>
+
+<!-- ============ CHECKOUT MODAL (FORM) ============ -->
+<div id="checkout-modal" class="fixed inset-0 bg-black/70 z-[55] hidden items-center justify-center p-4 overflow-y-auto">
+  <div class="bg-white rounded-3xl max-w-2xl w-full my-8 animate-scaleIn overflow-hidden">
+    <div class="bg-[#E4002B] text-white px-6 py-5 flex items-center justify-between">
+      <div>
+        <h3 class="heading-font text-2xl font-bold">FINALIZAR PEDIDO</h3>
+        <p class="text-xs text-white/80 mt-1">Completa tus datos para confirmar tu orden</p>
+      </div>
+      <button onclick="closeCheckout()" class="hover:bg-white/20 p-2 rounded-full transition"><i data-lucide="x" class="w-5 h-5"></i></button>
+    </div>
+    <form id="checkout-form" onsubmit="submitCheckout(event)" class="p-6 space-y-5 max-h-[70vh] overflow-y-auto">
+      <!-- Datos personales -->
+      <div>
+        <h4 class="heading-font font-bold text-sm uppercase tracking-wider text-gray-700 mb-3 flex items-center gap-2">
+          <i data-lucide="user" class="w-4 h-4 text-[#E4002B]"></i> Datos Personales
+        </h4>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="text-xs font-semibold text-gray-600 mb-1 block">Nombre completo *</label>
+            <input name="name" type="text" required placeholder="Juan Pérez" class="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm outline-none focus:border-[#E4002B] transition"/>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-gray-600 mb-1 block">Teléfono *</label>
+            <input name="phone" type="tel" required placeholder="+504 9999-8888" class="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm outline-none focus:border-[#E4002B] transition"/>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="text-xs font-semibold text-gray-600 mb-1 block">Correo electrónico *</label>
+            <input name="email" type="email" required placeholder="correo@ejemplo.com" class="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm outline-none focus:border-[#E4002B] transition"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tipo de entrega -->
+      <div>
+        <h4 class="heading-font font-bold text-sm uppercase tracking-wider text-gray-700 mb-3 flex items-center gap-2">
+          <i data-lucide="truck" class="w-4 h-4 text-[#E4002B]"></i> Tipo de Entrega *
+        </h4>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="cursor-pointer">
+            <input type="radio" name="delivery_type" value="delivery" class="peer hidden" checked onchange="toggleAddressFields()"/>
+            <div class="border-2 border-gray-200 peer-checked:border-[#E4002B] peer-checked:bg-red-50 rounded-xl p-4 text-center transition">
+              <i data-lucide="bike" class="w-6 h-6 mx-auto text-[#E4002B]"></i>
+              <div class="font-bold text-sm mt-2">Delivery</div>
+              <div class="text-xs text-gray-500">A tu puerta</div>
+            </div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="delivery_type" value="pickup" class="peer hidden" onchange="toggleAddressFields()"/>
+            <div class="border-2 border-gray-200 peer-checked:border-[#E4002B] peer-checked:bg-red-50 rounded-xl p-4 text-center transition">
+              <i data-lucide="store" class="w-6 h-6 mx-auto text-[#E4002B]"></i>
+              <div class="font-bold text-sm mt-2">Recojo en tienda</div>
+              <div class="text-xs text-gray-500">Av. Principal 123</div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Dirección (solo delivery) -->
+      <div id="address-fields">
+        <h4 class="heading-font font-bold text-sm uppercase tracking-wider text-gray-700 mb-3 flex items-center gap-2">
+          <i data-lucide="map-pin" class="w-4 h-4 text-[#E4002B]"></i> Dirección de Entrega
+        </h4>
+        <div class="space-y-4">
+          <div>
+            <label class="text-xs font-semibold text-gray-600 mb-1 block">Dirección *</label>
+            <input name="address" type="text" placeholder="Av. / Jr. / Calle, número, distrito" class="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm outline-none focus:border-[#E4002B] transition"/>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-gray-600 mb-1 block">Referencia</label>
+            <input name="reference" type="text" placeholder="Casa color azul, al lado del parque..." class="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm outline-none focus:border-[#E4002B] transition"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- Método de pago -->
+      <div>
+        <h4 class="heading-font font-bold text-sm uppercase tracking-wider text-gray-700 mb-3 flex items-center gap-2">
+          <i data-lucide="credit-card" class="w-4 h-4 text-[#E4002B]"></i> Método de Pago *
+        </h4>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <label class="cursor-pointer">
+            <input type="radio" name="payment" value="efectivo" class="peer hidden" checked/>
+            <div class="border-2 border-gray-200 peer-checked:border-[#E4002B] peer-checked:bg-red-50 rounded-lg p-3 text-center transition">
+              <i data-lucide="banknote" class="w-5 h-5 mx-auto text-[#E4002B]"></i>
+              <div class="font-bold text-xs mt-1">Efectivo</div>
+            </div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="payment" value="tarjeta" class="peer hidden"/>
+            <div class="border-2 border-gray-200 peer-checked:border-[#E4002B] peer-checked:bg-red-50 rounded-lg p-3 text-center transition">
+              <i data-lucide="credit-card" class="w-5 h-5 mx-auto text-[#E4002B]"></i>
+              <div class="font-bold text-xs mt-1">Tarjeta</div>
+            </div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="payment" value="tigo_money" class="peer hidden"/>
+            <div class="border-2 border-gray-200 peer-checked:border-[#E4002B] peer-checked:bg-red-50 rounded-lg p-3 text-center transition">
+              <i data-lucide="smartphone" class="w-5 h-5 mx-auto text-[#E4002B]"></i>
+              <div class="font-bold text-xs mt-1">Tigo Money</div>
+            </div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="payment" value="tengo" class="peer hidden"/>
+            <div class="border-2 border-gray-200 peer-checked:border-[#E4002B] peer-checked:bg-red-50 rounded-lg p-3 text-center transition">
+              <i data-lucide="wallet" class="w-5 h-5 mx-auto text-[#E4002B]"></i>
+              <div class="font-bold text-xs mt-1">Tengo</div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Notas -->
+      <div>
+        <h4 class="heading-font font-bold text-sm uppercase tracking-wider text-gray-700 mb-3 flex items-center gap-2">
+          <i data-lucide="message-square" class="w-4 h-4 text-[#E4002B]"></i> Notas adicionales
+        </h4>
+        <textarea name="notes" rows="3" placeholder="Sin cebolla, extra salsa, etc..." class="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm outline-none focus:border-[#E4002B] transition resize-none"></textarea>
+      </div>
+
+      <!-- Resumen -->
+      <div class="bg-gray-50 rounded-xl p-4 border border-gray-200" id="checkout-summary"></div>
+
+      <!-- Botones -->
+      <div class="flex gap-3 pt-2">
+        <button type="button" onclick="closeCheckout()" class="flex-1 py-3 border-2 border-gray-200 rounded-full text-sm font-bold uppercase hover:bg-gray-50 transition">Cancelar</button>
+        <button type="submit" class="flex-1 btn-kfc py-3 rounded-full text-sm uppercase flex items-center justify-center gap-2">
+          <i data-lucide="check" class="w-4 h-4"></i> Confirmar Pedido
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ CHECKOUT SUCCESS MODAL ============ -->
+<div id="success-modal" class="fixed inset-0 bg-black/70 z-[60] hidden items-center justify-center p-4">
+  <div class="bg-white rounded-3xl max-w-md w-full p-8 text-center animate-bounceIn">
+    <div class="w-24 h-24 rounded-full bg-green-100 text-green-600 flex items-center justify-center mx-auto float">
+      <i data-lucide="check-circle" class="w-12 h-12"></i>
+    </div>
+    <h1 class="heading-font text-3xl font-bold mt-6">¡PEDIDO CONFIRMADO!</h1>
+    <p class="text-gray-500 mt-3">Tu pedido está en preparación. Te llegará en aproximadamente 30 minutos.</p>
+    <p id="order-number" class="mt-4 font-bold text-[#E4002B]"></p>
+    <button onclick="closeSuccess()" class="btn-kfc inline-block px-6 py-3 rounded-full mt-6 text-sm uppercase">Continuar</button>
+  </div>
+</div>
+
+<!-- ============ FOOTER ============ -->
+<footer class="bg-black text-white mt-16">
+  <div class="max-w-7xl mx-auto px-4 py-14 grid grid-cols-1 md:grid-cols-4 gap-10">
+    <div>
+      <div class="flex items-center gap-3">
+        <img src="https://customer-assets.emergentagent.com/job_0171b4d5-8847-4b35-b608-dd09b96595fa/artifacts/8wwcuvy9_ChatGPT%20Image%2019%20abr%202026%2C%2012_48_44%20p.m..png"
+             alt="Don Sabor JR"
+             class="w-14 h-14 object-contain bg-white/5 rounded-full p-1 border-2 border-white/20"/>
+        <div>
+          <div class="heading-font font-bold text-xl">DON SABOR <span class="text-[#FFC72C]">JR</span></div>
+          <div class="text-[10px] tracking-widest opacity-80">POLLO · SABOR · TRADICIÓN</div>
+        </div>
+      </div>
+      <p class="text-sm text-white/70 mt-4 leading-relaxed">El mejor sabor en cada bocado, preparado con ingredientes frescos y nuestra receta secreta.</p>
+      <div class="flex gap-3 mt-5">
+        <a href="#" class="w-9 h-9 rounded-full border border-white/30 flex items-center justify-center hover:bg-[#E4002B] hover:border-[#E4002B] transition"><i data-lucide="facebook" class="w-4 h-4"></i></a>
+        <a href="#" class="w-9 h-9 rounded-full border border-white/30 flex items-center justify-center hover:bg-[#E4002B] hover:border-[#E4002B] transition"><i data-lucide="instagram" class="w-4 h-4"></i></a>
+        <a href="#" class="w-9 h-9 rounded-full border border-white/30 flex items-center justify-center hover:bg-[#E4002B] hover:border-[#E4002B] transition"><i data-lucide="twitter" class="w-4 h-4"></i></a>
+      </div>
+    </div>
+    <div>
+      <h4 class="heading-font text-lg font-bold mb-4">MENÚ</h4>
+      <ul class="space-y-2 text-sm text-white/70">
+        <li><a href="#" onclick="showCategory('desayunos'); return false;" class="hover:text-[#FFC72C]">Desayunos</a></li>
+        <li><a href="#" onclick="showCategory('almuerzos'); return false;" class="hover:text-[#FFC72C]">Almuerzos</a></li>
+        <li><a href="#" onclick="showCategory('cenas'); return false;" class="hover:text-[#FFC72C]">Cenas</a></li>
+        <li><a href="#" onclick="showCategory('postres'); return false;" class="hover:text-[#FFC72C]">Postres</a></li>
+        <li><a href="#" onclick="showCategory('bebidas'); return false;" class="hover:text-[#FFC72C]">Bebidas</a></li>
+        <li><a href="#" onclick="showCategory('promociones'); return false;" class="hover:text-[#FFC72C]">Promociones</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 class="heading-font text-lg font-bold mb-4">CONTACTO</h4>
+      <ul class="space-y-3 text-sm text-white/70">
+        <li class="flex items-start gap-2"><i data-lucide="map-pin" class="w-4 h-4 mt-0.5 text-[#E4002B]"></i> Av. Principal 123, Tegucigalpa</li>
+        <li class="flex items-center gap-2"><i data-lucide="phone" class="w-4 h-4 text-[#E4002B]"></i> +504 9999-8888</li>
+        <li class="flex items-center gap-2"><i data-lucide="mail" class="w-4 h-4 text-[#E4002B]"></i> <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="ddbeb2b3a9bcbea9b29db9b2b3aebcbfb2afb7aff3beb2b0">[email&#160;protected]</a></li>
+        <li class="flex items-center gap-2"><i data-lucide="clock" class="w-4 h-4 text-[#E4002B]"></i> Lun-Dom: 7am-11pm</li>
+      </ul>
+    </div>
+    <div>
+      <h4 class="heading-font text-lg font-bold mb-4">NEWSLETTER</h4>
+      <p class="text-sm text-white/70 mb-3">Recibe ofertas exclusivas y promociones semanales.</p>
+      <form onsubmit="event.preventDefault(); alert('¡Gracias por suscribirte!');" class="flex">
+        <input type="email" required placeholder="Tu correo" class="flex-1 px-3 py-2 rounded-l bg-white/10 border border-white/20 text-sm outline-none focus:border-[#E4002B] text-white"/>
+        <button class="bg-[#E4002B] hover:bg-[#B8001F] px-4 rounded-r text-sm font-bold transition">OK</button>
+      </form>
+
+      <!-- Institutional credit with ECMC logo -->
+      <div class="mt-6 pt-5 border-t border-white/10 flex items-center gap-3">
+        <img src="https://customer-assets.emergentagent.com/job_0171b4d5-8847-4b35-b608-dd09b96595fa/artifacts/lrvvmnfl_ChatGPT_Image_16_mar_2026__07_21_32_p.m.-removebg-preview.png"
+             alt="ECMC"
+             class="w-12 h-12 object-contain bg-white rounded-full p-1"/>
+        <div>
+          <div class="text-[10px] text-white/50 uppercase tracking-wider">Proyecto académico</div>
+          <div class="text-xs font-bold text-white/90 leading-tight">Educación Cristiana<br/>Monte Carmelo</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="border-t border-white/10 py-5 text-center text-xs text-white/50">
+    © 2026 Don Sabor JR. Todos los derechos reservados. · Diseñado con pasión para ECMC.
+  </div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// ============ DATA ============
+const CATEGORIES = [
+  { slug: "desayunos", name: "Desayunos", icon: "sunrise" },
+  { slug: "almuerzos", name: "Almuerzos", icon: "utensils-crossed" },
+  { slug: "cenas", name: "Cenas", icon: "moon" },
+  { slug: "postres", name: "Postres", icon: "ice-cream" },
+  { slug: "bebidas", name: "Bebidas", icon: "cup-soda" },
+  { slug: "promociones", name: "Promociones", icon: "flame" }
+];
+
+const PRODUCTS = [
+  {id:"d1",category:"desayunos",name:"Desayuno Americano",price:85.00,oldPrice:null,description:"Dos huevos revueltos, tocino crocante y tostadas de pan artesanal.",details:["2 huevos al gusto","3 tiras de tocino","Pan tostado","Jugo de naranja"],image:"https://static.vecteezy.com/system/resources/previews/073/277/942/non_2x/traditional-breakfast-plate-with-eggs-bacon-and-toast-photo.jpg",badge:"POPULAR",calories:520},
+  {id:"d2",category:"desayunos",name:"Pancakes con Miel",price:66.00,oldPrice:80.00,description:"Torre de pancakes esponjosos bañados en miel de maple con frutos rojos.",details:["8 pancakes","Miel de maple","Mantequilla","Frutos rojos"],image:"https://ferianativa.com/wp-content/uploads/2022/10/panquques.jpg",badge:"OFERTA",calories:480},
+  {id:"d3",category:"desayunos",name:"Sandwich de Desayuno",price:35.00,oldPrice:null,description:"Pan artesanal con huevo, queso derretido, jamón y palta cremosa.",details:["Pan ciabatta","Huevo frito","Queso cheddar","Jamón"],image:"https://cdn.colombia.com/sdi/2023/10/05/sandwich-de-huevo-receta-paso-a-paso-1193125.jpg",badge:null,calories:410},
+  {id:"d4",category:"desayunos",name:"Baleadas",price:25.00,oldPrice:null,description:"Desayuno 100% Hondureño.",details:["Tortilla de Harina","Mantequilla","Huevo Frito","Aguacate"],image:"https://polloreyalimentos.com/honduras/wp-content/uploads/2022/09/Baleadas_Hondurenas_Con_Pollo_1-819x1024.jpg",badge:"CLÁSICO",calories:280},
+  {id:"a1",category:"almuerzos",name:"Arroz con Pollo",price:95.00,oldPrice:null,description:"Clásico arroz con pollo jugosa y zanahoria.",details:["Trosos de Pollo","Arroz","Zanahoria y Chile Dulce"],image:"https://www.goya.com/wp-content/uploads/2023/10/southwestern-chicken-and-rice.jpg",badge:null,calories:680},
+  {id:"a2",category:"almuerzos",name:"Pollo a la Plancha",price:100.00,oldPrice:null,description:"Filete de pollo a la plancha con ensalada fresca y salsa.",details:["Filete 250g","Ensalada","Salsa especial"],image:"https://cdn.avena.io/avena-recipes-v2/agtzfmF2ZW5hLWJvdHIZCxIMSW50ZXJjb21Vc2VyGICAgMW2rJ8LDA/30-03-2021/1617132433903.jpeg",badge:null,calories:620},
+  {id:"a3",category:"almuerzos",name:"Pollo Chuco",price:170.00,oldPrice:195.00,description:"Pollo Chuco 100% Hondureño.",details:["Pechuga de Pollo","Tajadas de Guineo","Encurtido","Adereso"],image:"https://buenprovecho.hn/wp-content/uploads/2022/07/D529F506-94B2-4DC5-9B45-DCE2DC2709DE.jpeg",badge:"POPULAR",calories:710},
+  {id:"a4",category:"almuerzos",name:"Tacos Flauta",price:50.00,oldPrice:null,description:"Tacos de Pollo original",details:["1 Orden de Tacos","Repollo","Encurtido","Salsas"],image:"https://mylatinatable.com/wp-content/uploads/2016/03/chicken-flautas-1024x649.jpg",badge:"LIGHT",calories:420},
+  {id:"c1",category:"cenas",name:"Cena Tipica",price:150.00,oldPrice:null,description:"Platillo tipico hondureño.",details:["Huevos Fritos","Tajadas de Platano","Queso y Mantequilla","Frijoles Licuados"],image:"https://heymondo.es/blog/wp-content/uploads/2019/08/8-tipicas-comidas-de-honduras.jpg",badge:"EL REY",calories:1850},
+  {id:"c2",category:"cenas",name:"Carne Asada HOT",price:240.00,oldPrice:null,description:"Carne asada a la parrilla picante.",details:["Carne Clasica","Chiles Secos","Marinada Potente"],image:"https://a.storyblok.com/f/160385/08802c028c/tips-para-hacer-la-carne-jugosa.jpg/m/filters:quality(70)/",badge:"PICANTE",calories:980},
+  {id:"c3",category:"cenas",name:"Lasaña a los 4 Quesos",price:230.00,oldPrice:null,description:" lasaña con queso mozzarella, de cabra, manchego y parmesano.",details:[" lasaña con queso mozzarella, de cabra, manchego y parmesano"],image:"https://cdn7.kiwilimon.com/recetaimagen/35860/960x640/43529.jpg.jpg",badge:null,calories:740},
+  {id:"c4",category:"cenas",name:"Tacos Mexicanos",price:30.00,oldPrice:null,description:"1 Orden de Tacos, pastor, doble tortilla.",details:["1 Orden de Tacos","pastor","doble tortilla"],image:"https://bpprivilegeclub.com/blog/wp-content/uploads/2021/07/bigstock-Fresh-Mexican-Tacos-Al-Pastor-368745250-1024x683.jpg",badge:"COMPLETO",calories:890},
+  {id:"p1",category:"postres",name:"Cheesecake de Fresa",price:190.00,oldPrice:null,description:"Cremoso cheesecake casero con mermelada de fresa natural.",details:["Porción individual","Base de galleta","Queso crema","Fresas naturales"],image:"https://www.cocinadelirante.com/sites/default/files/images/2024/10/cheesecake-de-fresa-con-yogur-sin-horno-solo-5-ingredientes.jpg",badge:"FAVORITO",calories:380},
+  {id:"p2",category:"postres",name:"Lava Cake de Chocolate",price:150.00,oldPrice:null,description:"Volcán de chocolate con centro líquido, acompañado de helado de chocolate.",details:["Chocolate belga","Centro líquido","Helado"],image:"https://blog.marianlaquecocina.com/wp-content/uploads/2020/07/img_5078-1.jpg",badge:"NUEVO",calories:520},
+  {id:"p3",category:"postres",name:"Oreo Parfait",price:120.00,oldPrice:null,description:"Capas de crema, galletas Oreo trituradas y sirope de chocolate.",details:["Galletas Oreo","Crema batida","Sirope","Vaso 350ml"],image:"https://images.unsplash.com/photo-1563805042-7684c019e1cb?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNTl8MHwxfHNlYXJjaHwzfHxkZXNzZXJ0fGVufDB8fHx8MTc3NjYyMTgyOHww&ixlib=rb-4.1.0&q=85",badge:null,calories:410},
+  {id:"p4",category:"postres",name:"Fresas con Crema",price:168.00,oldPrice:210.00,description:"Fresas frescas de temporada con crema batida y un toque de azúcar glass.",details:["Fresas frescas","Crema chantilly","Azúcar glass","Menta"],image:"https://images.aws.nestle.recipes/resized/7bf7f0e6d29d285e260b0246ad22a8e6_strawberries_with_cream_new_1200_628.jpg",badge:"OFERTA",calories:240},
+  {id:"b1",category:"bebidas",name:"Refrescos",price:25.00,oldPrice:null,description:"Refrescante gaseosa helada del sabor de tu preferencia.",details:["500ml","Bien helada","Sabores a elección","Con hielo"],image:"https://www.clubfamilias.com/sites/default/files/styles/wysiwyg/public/wysiwyg/Refrescos-light.jpg?itok=BQMC_AOV",badge:null,calories:210},
+  {id:"b2",category:"bebidas",name:"Limonada Frozen",price:45.00,oldPrice:null,description:"Limonada helada con hierbabuena, preparada al momento.",details:["500ml","Limón natural","Hierbabuena","Hielo frappé"],image:"https://images.pexels.com/photos/30794933/pexels-photo-30794933.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",badge:"NUEVO",calories:180},
+  {id:"b3",category:"bebidas",name:"Café",price:40.00,oldPrice:null,description:"Café pasado de grano Hondureño 100%. Aroma intenso.",details:["240ml","Caliente o helado"],image:"https://s10.s3c.es/imag/_v0/3656x1996/0/9/1/Cafetaza.jpg",badge:"CLÁSICO",calories:5},
+  {id:"b4",category:"bebidas",name:"Vino de Uva",price:240.00,oldPrice:null,description:"Vino de uva original.",details:["400ml","Fresco","Sabor del día"],image:"https://cursofacil.es/wp-content/uploads/2016/12/vino.jpeg",badge:"NATURAL",calories:160},
+  {id:"pr1",category:"promociones",name:"Combo Familiar 12 Alitas",price:180.00,oldPrice:230.00,description:"12 alitas, 4 papas grandes, 4 bebidas y 4 salsas.",details:["12 alitas","4 papas grandes","4 gaseosas","4 salsas"],image:"https://statices.telepizza.com/static/on/demandware.static/-/Sites-master-catalog-es/default/dwd64a4fb4/ENTRANTES/VIVAN%20LOS%20COMBOS/entrantes-combo-alitas.png",badge:"-22%",calories:3200},
+  {id:"pr2",category:"promociones",name:"Combo Hamburguesa + Papas",price:156.00,oldPrice:200.00,description:"Hamburguesa doble carne con queso, papas medianas y gaseosa 500ml.",details:["Hamburguesa doble","Papas medianas","Gaseosa","Salsas"],image:"https://www.shutterstock.com/image-photo/classic-cheeseburger-fries-drink-combo-600nw-2609463155.jpg",badge:"-22%",calories:1180},
+  {id:"pr3",category:"promociones",name:"Combo Alitas Party",price:160.00,oldPrice:200.00,description:"20 alitas BBQ, 2 papas grandes, 2 bebidas y 3 salsas especiales.",details:["20 alitas BBQ","2 papas grandes","2 bebidas","3 salsas"],image:"https://tb-static.uber.com/prod/image-proc/processed_images/a69b6acce69ff9872ef5f06e40205fdb/a19bb09692310dfd41e49a96c424b3a6.jpeg",badge:"-20%",calories:2100},
+  {id:"pr4",category:"promociones",name:"Pizza Duo",price:158.00,oldPrice:200.00,description:"2 Pizzas Grandes, 8 Crazy Bread, 1 Refresco 2L. Perfecto para dos.",details:["4 presas","2 papas medianas","2 bebidas","2 mini postres"],image:"https://inturfiles.s3.us-east-2.amazonaws.com/folder/products/500X500/PaqueteFiesta-12_1611544868543-4a_1611586322412-compressed_c104d62f.jpg",badge:"-21%",calories:1500}
+];
+
+const TESTIMONIALS = [
+  { name: "María G.", text: "El mejor pollo crocante que he probado. ¡Vengo cada semana!" },
+  { name: "Carlos R.", text: "Los combos familiares son un lujo. Buen precio y mucha cantidad." },
+  { name: "Ana P.", text: "Las alitas BBQ son adictivas. El servicio también es excelente." }
+];
+
+// ============ LOADER ============
+function showLoader() {
+  const loader = document.getElementById('loader');
+  loader.classList.add('show');
+}
+function hideLoader() {
+  const loader = document.getElementById('loader');
+  loader.classList.remove('show');
+}
+
+// Wrapper to show loader for ~1.2s then execute callback
+function withLoader(callback) {
+  showLoader();
+  setTimeout(() => {
+    callback();
+    // Re-render icons after content changes
+    setTimeout(() => {
+      lucide.createIcons();
+      hideLoader();
+      initRevealObserver();
+    }, 150);
+  }, 1200);
+}
+
+// ============ CART STATE ============
+let cart = JSON.parse(localStorage.getItem('donsabor_cart') || '[]');
+
+function saveCart() {
+  localStorage.setItem('donsabor_cart', JSON.stringify(cart));
+  updateCartUI();
+}
+
+function addToCart(id, qty = 1) {
+  const p = PRODUCTS.find(x => x.id === id);
+  if (!p) return;
+  const existing = cart.find(i => i.id === id);
+  if (existing) existing.qty += qty;
+  else cart.push({ ...p, qty });
+  saveCart();
+  toggleCart(true);
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(i => i.id !== id);
+  saveCart();
+}
+
+function updateQty(id, delta) {
+  const item = cart.find(i => i.id === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+  saveCart();
+}
+
+function updateCartUI() {
+  const count = cart.reduce((s, i) => s + i.qty, 0);
+  const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const badge = document.getElementById('cart-count');
+  if (count > 0) { badge.classList.remove('hidden'); badge.textContent = count; }
+  else badge.classList.add('hidden');
+
+  const body = document.getElementById('cart-body');
+  if (cart.length === 0) {
+    body.innerHTML = `
+      <div class="flex-1 flex flex-col items-center justify-center text-center p-8 h-full">
+        <div class="w-20 h-20 rounded-full bg-red-50 flex items-center justify-center float">
+          <i data-lucide="shopping-bag" class="w-9 h-9 text-[#E4002B]"></i>
+        </div>
+        <h4 class="heading-font text-xl font-bold mt-4">Tu carrito está vacío</h4>
+        <p class="text-sm text-gray-500 mt-2">¡Agrega tus platillos favoritos!</p>
+        <button onclick="toggleCart(false)" class="mt-6 btn-kfc px-6 py-2.5 rounded-full text-sm uppercase">Ver Menú</button>
+      </div>`;
+  } else {
+    body.innerHTML = `
+      <div class="p-4 space-y-3">
+        ${cart.map(item => `
+          <div class="flex gap-3 bg-gray-50 p-3 rounded-xl animate-scaleIn">
+            <img src="${item.image}" class="w-20 h-20 object-cover rounded-lg"/>
+            <div class="flex-1">
+              <h5 class="font-bold text-sm line-clamp-2">${item.name}</h5>
+              <div class="text-[#E4002B] font-bold text-sm">L. ${(item.price * item.qty).toFixed(2)}</div>
+              <div class="flex items-center gap-2 mt-2">
+                <button onclick="updateQty('${item.id}', -1)" class="w-7 h-7 bg-white border rounded-full flex items-center justify-center hover:bg-gray-100"><i data-lucide="minus" class="w-3 h-3"></i></button>
+                <span class="font-bold text-sm w-6 text-center">${item.qty}</span>
+                <button onclick="updateQty('${item.id}', 1)" class="w-7 h-7 bg-white border rounded-full flex items-center justify-center hover:bg-gray-100"><i data-lucide="plus" class="w-3 h-3"></i></button>
+                <button onclick="removeFromCart('${item.id}')" class="ml-auto text-gray-400 hover:text-[#E4002B]"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="border-t p-4 bg-white">
+        <div class="flex justify-between mb-1 text-sm text-gray-500"><span>Subtotal</span><span>L. ${total.toFixed(2)}</span></div>
+        <div class="flex justify-between mb-3 text-sm text-gray-500"><span>Delivery</span><span class="text-green-600 font-semibold">Gratis</span></div>
+        <div class="flex justify-between items-center mb-4 pt-3 border-t">
+          <span class="heading-font font-bold text-lg">TOTAL</span>
+          <span class="heading-font font-bold text-2xl text-[#E4002B]">L. ${total.toFixed(2)}</span>
+        </div>
+        <button onclick="openCheckout()" class="w-full btn-kfc py-3 rounded-full text-center text-sm uppercase flex items-center justify-center gap-2">
+          <i data-lucide="check-circle" class="w-4 h-4"></i> Finalizar Pedido
+        </button>
+      </div>`;
+  }
+  lucide.createIcons();
+}
+
+function toggleCart(open) {
+  const drawer = document.getElementById('cart-drawer');
+  const overlay = document.getElementById('cart-overlay');
+  if (open) {
+    drawer.classList.remove('translate-x-full');
+    overlay.classList.remove('opacity-0', 'pointer-events-none');
+    overlay.classList.add('opacity-100');
+  } else {
+    drawer.classList.add('translate-x-full');
+    overlay.classList.add('opacity-0', 'pointer-events-none');
+    overlay.classList.remove('opacity-100');
+  }
+}
+
+// ============ CHECKOUT ============
+function openCheckout() {
+  if (cart.length === 0) return;
+  toggleCart(false);
+
+  // Build summary
+  const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const summary = document.getElementById('checkout-summary');
+  summary.innerHTML = `
+    <div class="flex items-center justify-between mb-3">
+      <h4 class="heading-font font-bold text-sm uppercase tracking-wider text-gray-700 flex items-center gap-2">
+        <i data-lucide="receipt" class="w-4 h-4 text-[#E4002B]"></i> Resumen del Pedido
+      </h4>
+      <span class="text-xs text-gray-500">${cart.reduce((s,i)=>s+i.qty,0)} items</span>
+    </div>
+    <div class="space-y-2 max-h-40 overflow-y-auto">
+      ${cart.map(i => `
+        <div class="flex justify-between text-sm">
+          <span class="text-gray-700">${i.qty}× ${i.name}</span>
+          <span class="font-semibold">L. ${(i.price * i.qty).toFixed(2)}</span>
+        </div>`).join('')}
+    </div>
+    <div class="border-t border-gray-200 mt-3 pt-3 flex justify-between items-center">
+      <span class="heading-font font-bold">TOTAL</span>
+      <span class="heading-font font-bold text-xl text-[#E4002B]">L. ${total.toFixed(2)}</span>
+    </div>
+  `;
+
+  const modal = document.getElementById('checkout-modal');
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+  toggleAddressFields();
+  lucide.createIcons();
+}
+
+function closeCheckout() {
+  const modal = document.getElementById('checkout-modal');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+
+function toggleAddressFields() {
+  const type = document.querySelector('input[name="delivery_type"]:checked')?.value;
+  const addressFields = document.getElementById('address-fields');
+  const addressInput = addressFields.querySelector('input[name="address"]');
+  if (type === 'pickup') {
+    addressFields.style.display = 'none';
+    if (addressInput) addressInput.required = false;
+  } else {
+    addressFields.style.display = 'block';
+    if (addressInput) addressInput.required = true;
+  }
+}
+
+function submitCheckout(e) {
+  e.preventDefault();
+  const form = e.target;
+  const data = Object.fromEntries(new FormData(form).entries());
+
+  // Basic validation
+  if (!data.name || !data.phone || !data.email) return;
+  if (data.delivery_type === 'delivery' && !data.address) return;
+
+  // Show loader while "processing"
+  showLoader();
+  setTimeout(() => {
+    closeCheckout();
+    cart = [];
+    saveCart();
+    document.getElementById('order-number').textContent = 'Número de pedido: #' + (Math.floor(Math.random() * 900000) + 100000);
+    const modal = document.getElementById('success-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    lucide.createIcons();
+    hideLoader();
+    form.reset();
+  }, 1200);
+}
+
+function closeSuccess() {
+  document.getElementById('success-modal').classList.add('hidden');
+  document.getElementById('success-modal').classList.remove('flex');
+  showPage('home');
+}
+
+// ============ PAGES ============
+function showPage(name) {
+  withLoader(() => {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  });
+}
+
+function renderCategories() {
+  document.getElementById('categories-grid').innerHTML = CATEGORIES.map((c, i) => {
+    const isPromo = c.slug === 'promociones';
+    return `
+    <a href="#" onclick="showCategory('${c.slug}'); return false;" class="card-lift rounded-2xl p-6 text-center border-2 transition group animate-fadeInUp ${isPromo ? 'bg-[#FFC72C] border-[#FFC72C] text-black' : 'bg-white border-gray-100 hover:border-[#E4002B]'}" style="animation-delay:${i*80}ms">
+      <div class="w-14 h-14 mx-auto rounded-full flex items-center justify-center mb-3 transition group-hover:scale-110 ${isPromo ? 'bg-black text-[#FFC72C]' : 'bg-red-50 text-[#E4002B] group-hover:bg-[#E4002B] group-hover:text-white'}">
+        <i data-lucide="${c.icon}" class="w-6 h-6"></i>
+      </div>
+      <h3 class="heading-font font-bold text-base">${c.name.toUpperCase()}</h3>
+    </a>`;
+  }).join('');
+}
+
+function productCardHTML(p) {
+  const discount = p.oldPrice ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
+  const badgeClass = p.badge ? (p.badge.includes('%') || p.badge === 'OFERTA' ? 'bg-[#FFC72C] text-black' : (['POPULAR','EL REY','FAVORITO'].includes(p.badge) ? 'bg-black text-white' : 'bg-[#E4002B] text-white')) : '';
+  return `
+    <div class="card-lift bg-white rounded-2xl overflow-hidden border border-gray-100 flex flex-col group animate-fadeInUp">
+      <a href="#" onclick="showProduct('${p.id}'); return false;" class="block relative img-zoom aspect-[4/3] bg-gray-100">
+        <img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover" loading="lazy"/>
+        ${p.badge ? `<span class="absolute top-3 left-3 ${badgeClass} text-xs font-bold px-2.5 py-1 rounded tracking-wider">${p.badge}</span>` : ''}
+        ${discount > 0 ? `<span class="absolute top-3 right-3 bg-[#E4002B] text-white text-xs font-bold px-2.5 py-1 rounded">-${discount}%</span>` : ''}
+      </a>
+      <div class="p-5 flex-1 flex flex-col">
+        <a href="#" onclick="showProduct('${p.id}'); return false;">
+          <h3 class="heading-font text-lg font-bold text-gray-900 group-hover:text-[#E4002B] transition">${p.name}</h3>
+        </a>
+        <p class="text-sm text-gray-500 mt-1 line-clamp-2 leading-relaxed">${p.description}</p>
+        ${p.calories ? `<div class="flex items-center gap-1 text-xs text-gray-400 mt-2"><i data-lucide="flame" class="w-3 h-3"></i> ${p.calories} kcal</div>` : ''}
+        <div class="flex items-end justify-between mt-4 pt-3 border-t border-gray-100">
+          <div>
+            ${p.oldPrice ? `<span class="text-xs text-gray-400 line-through block">L. ${p.oldPrice.toFixed(2)}</span>` : ''}
+            <span class="heading-font text-2xl font-bold text-[#E4002B]">L. ${p.price.toFixed(2)}</span>
+          </div>
+          <button onclick="addToCart('${p.id}')" class="bg-[#E4002B] hover:bg-[#B8001F] text-white w-10 h-10 rounded-full flex items-center justify-center transition hover:scale-110 hover:rotate-90" title="Agregar al carrito">
+            <i data-lucide="plus" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderFeatured() {
+  const featured = [
+    ...PRODUCTS.filter(p => p.category === 'cenas').slice(0, 2),
+    ...PRODUCTS.filter(p => p.category === 'promociones').slice(0, 2),
+    ...PRODUCTS.filter(p => p.category === 'almuerzos').slice(0, 2),
+    ...PRODUCTS.filter(p => p.category === 'postres').slice(0, 2)
+  ];
+  document.getElementById('featured-grid').innerHTML = featured.map(productCardHTML).join('');
+}
+
+function renderTestimonials() {
+  document.getElementById('testimonials-grid').innerHTML = TESTIMONIALS.map((t, i) => `
+    <div class="bg-white p-6 rounded-2xl card-lift border border-gray-100 reveal" style="transition-delay:${i*120}ms">
+      <div class="flex gap-1 text-[#FFC72C] mb-3">
+        ${'<i data-lucide="star" class="w-4 h-4" fill="#FFC72C"></i>'.repeat(5)}
+      </div>
+      <p class="text-gray-600 italic">"${t.text}"</p>
+      <div class="mt-4 font-bold text-sm">${t.name}</div>
+    </div>
+  `).join('');
+}
+
+function showCategory(slug) {
+  withLoader(() => {
+    const cat = CATEGORIES.find(c => c.slug === slug);
+    const products = PRODUCTS.filter(p => p.category === slug);
+    const isPromo = slug === 'promociones';
+
+    document.getElementById('category-header').className = `py-14 ${isPromo ? 'bg-[#FFC72C] text-black' : 'bg-black text-white'}`;
+    document.getElementById('cat-breadcrumb').textContent = cat.name;
+    document.getElementById('cat-title').textContent = cat.name.toUpperCase();
+    document.getElementById('cat-desc').textContent = isPromo
+      ? 'Ofertas imperdibles y combos con descuentos exclusivos para ti y los tuyos.'
+      : `Descubre nuestra selección de ${cat.name.toLowerCase()} preparados con ingredientes frescos y mucho sabor.`;
+
+    document.getElementById('cat-tabs').innerHTML = CATEGORIES.map(c => `
+      <a href="#" onclick="showCategory('${c.slug}'); return false;" class="whitespace-nowrap px-5 py-2 rounded-full text-sm font-bold transition ${c.slug === slug ? 'bg-[#E4002B] text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}">${c.name}</a>
+    `).join('');
+
+    document.getElementById('cat-count').textContent = `${products.length} productos disponibles`;
+    document.getElementById('cat-products').innerHTML = products.map(productCardHTML).join('');
+
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-category').classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  });
+}
+
+function showProduct(id) {
+  withLoader(() => {
+    const p = PRODUCTS.find(x => x.id === id);
+    if (!p) return;
+    document.getElementById('product-breadcrumb').innerHTML = `
+      <a href="#" onclick="showPage('home'); return false;" class="hover:text-[#E4002B]">Inicio</a>
+      <i data-lucide="chevron-right" class="w-3 h-3"></i>
+      <a href="#" onclick="showCategory('${p.category}'); return false;" class="hover:text-[#E4002B] capitalize">${p.category}</a>
+      <i data-lucide="chevron-right" class="w-3 h-3"></i>
+      <span class="text-gray-900 font-semibold">${p.name}</span>
+    `;
+    const savings = p.oldPrice ? (p.oldPrice - p.price).toFixed(2) : 0;
+    const related = PRODUCTS.filter(x => x.category === p.category && x.id !== p.id).slice(0, 4);
+
+    document.getElementById('product-content').innerHTML = `
+      <div class="animate-fadeInUp">
+        <div class="relative rounded-3xl overflow-hidden aspect-square bg-gray-50">
+          <img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover"/>
+          ${p.badge ? `<span class="absolute top-4 left-4 bg-[#FFC72C] text-black text-xs font-bold px-3 py-1.5 rounded tracking-wider">${p.badge}</span>` : ''}
+        </div>
+      </div>
+      <div class="animate-slideInRight">
+        <span class="text-[#E4002B] text-xs font-bold tracking-widest uppercase">${p.category}</span>
+        <h1 class="heading-font text-4xl md:text-5xl font-bold mt-2 leading-tight">${p.name}</h1>
+        <div class="flex items-center gap-3 mt-4 flex-wrap">
+          ${p.oldPrice ? `<span class="text-xl text-gray-400 line-through">L. ${p.oldPrice.toFixed(2)}</span>` : ''}
+          <span class="heading-font text-5xl font-bold text-[#E4002B]">L. ${p.price.toFixed(2)}</span>
+          ${savings > 0 ? `<span class="bg-[#FFC72C] text-black text-xs font-bold px-2 py-1 rounded">AHORRA L. ${savings}</span>` : ''}
+        </div>
+        <p class="text-gray-600 mt-5 leading-relaxed text-lg">${p.description}</p>
+        <div class="mt-6 bg-gray-50 rounded-2xl p-5">
+          <h3 class="heading-font font-bold text-sm uppercase tracking-wider mb-3">Este plato incluye</h3>
+          <ul class="space-y-2">
+            ${p.details.map(d => `
+              <li class="flex items-center gap-2 text-sm text-gray-700">
+                <div class="w-5 h-5 rounded-full bg-[#E4002B] text-white flex items-center justify-center"><i data-lucide="check" class="w-3 h-3"></i></div>
+                ${d}
+              </li>`).join('')}
+          </ul>
+        </div>
+        ${p.calories ? `<div class="flex items-center gap-2 mt-4 text-sm text-gray-500"><i data-lucide="flame" class="w-4 h-4 text-[#E4002B]"></i> Aporte energético: ${p.calories} kcal</div>` : ''}
+        <button onclick="addToCart('${p.id}')" class="mt-8 btn-kfc w-full py-4 rounded-full text-sm uppercase flex items-center justify-center gap-2">
+          <i data-lucide="shopping-bag" class="w-5 h-5"></i> Agregar al carrito · L. ${p.price.toFixed(2)}
+        </button>
+      </div>
+      <div class="lg:col-span-2 mt-14">
+        <h2 class="heading-font text-3xl font-bold mb-6">TE PUEDE INTERESAR</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          ${related.map(productCardHTML).join('')}
+        </div>
+      </div>
+    `;
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-product').classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  });
+}
+
+// ============ SCROLL REVEAL ============
+let revealObserver = null;
+function initRevealObserver() {
+  if (revealObserver) revealObserver.disconnect();
+  revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        revealObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+}
+
+// ============ INIT ============
+renderCategories();
+renderFeatured();
+renderTestimonials();
+updateCartUI();
+lucide.createIcons();
+initRevealObserver();
+
+// Initial intro animation on page load (short loader)
+window.addEventListener('load', () => {
+  showLoader();
+  setTimeout(() => hideLoader(), 1200);
+});
+</script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9eeedead9849c14d',t:'MTc3NjYzMjc1Mg=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"7f7b0fd8732c4326aae4b9d58d5c514a","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
